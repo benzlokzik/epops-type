@@ -10,7 +10,7 @@ The square letters of [OpenCode](https://opencode.ai/font) inspired its design.
 
 **[Try the editor](https://benzlokzik.github.io/epops-type/)** · [Full character sheet](https://benzlokzik.github.io/epops-type/glyphs/)
 
-![EpopsType with two hearts and the word Flight in three scripts — Flight, Полёт, Թռիչք](docs/scripts.svg)
+[![Hello, world! Привет, мир! Բարև, աշխարհ ♡ — EpopsType and a gold pixel heart](docs/scripts.svg)](https://benzlokzik.github.io/epops-type/)
 
 **[OTF](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)** ·
 **[TTF](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-TTF.zip)** ·
@@ -20,7 +20,7 @@ The square letters of [OpenCode](https://opencode.ai/font) inspired its design.
 
 ## Select a font
 
-![Gate 07 in EpopsType, Shade, Mono and Mono Shade](docs/styles.svg)
+![Latin, Cyrillic, Armenian and both hearts in Regular, Shade, Mono and Mono Shade](docs/styles.svg)
 
 - **EpopsType** adjusts the width to each character.
 - **Mono** gives each character one cell. At 16 px, each cell is 12 px wide.
@@ -55,7 +55,7 @@ The ASCII control codes have zero width. Use U+2400–U+241F and U+2421 to show 
 Install [uv](https://docs.astral.sh/uv/). In the project directory, run `uv run build.py`.
 
 The build puts 12 font files in `fonts/`. It puts three ZIP files and two HTML files in `dist/`.
-To update the two SVG images in this file, run `uv run tools/preview.py`.
+To update the README images and the two link previews, install `rsvg-convert` and run `uv run tools/preview.py`.
 
 | Directory | Contents |
 | --- | --- |
@@ -69,9 +69,10 @@ Read the grid from top to bottom. A slash separates rows. A number sign fills a 
 
 ## Publish a release
 
-Each push to `main` starts the [Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml).
-For a manual build, select **Run workflow**. Each run publishes 12 fonts, three ZIP files, both previews and `SHA256SUMS`.
-Runs on `main` also publish both previews to GitHub Pages.
+The [Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml) updates GitHub Pages on each push to `main`.
+For site or preview changes, it uses the fonts from the latest release.
+Changes to `src/`, `archive/` or the font generator in `build.py` also start a font release. To publish manually, select **Run workflow**.
+Each release contains 12 fonts, three ZIP files, both HTML previews and `SHA256SUMS`.
 The tag `build-N.M` identifies run `N` and attempt `M`.
 
 <details>
