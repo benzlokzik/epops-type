@@ -186,7 +186,7 @@ $('#edit').onclick=()=>{entry.focus();entry.select()}
 $('#next').onclick=()=>step(1)
 $('#previous').onclick=()=>step(-1)
 $('#insert').onclick=$('#add').onclick=()=>insert(glyph)
-$('#step').onchange=event=>$('#pixels').style.fontSize=parseInt(event.target.value)+'px'
+$('#step').onchange=event=>$('#pixels').style.fontSize=event.target.value
 $('#reset').onclick=()=>{
   Object.assign(state,defaults)
   entry.value=initial

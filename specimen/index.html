@@ -107,7 +107,15 @@
     <div class="type examples" lang="hy">Իմ էջը</div>
   </div>
   <div class="feature">
-    <label for="step">Mono grid <select id="step"><option>8 px</option><option>16 px</option><option selected>24 px</option><option>32 px</option></select></label>
+    <fieldset id="step">
+      <legend>Mono grid</legend>
+      <div class="steps">
+        <label><input type="radio" name="grid-size" value="8px"><span>8 px</span></label>
+        <label><input type="radio" name="grid-size" value="16px"><span>16 px</span></label>
+        <label><input type="radio" name="grid-size" value="24px" checked><span>24 px</span></label>
+        <label><input type="radio" name="grid-size" value="32px"><span>32 px</span></label>
+      </div>
+    </fieldset>
     <div class="scroll"><div class="type" id="pixels">Flight   | office  | 0O 1Il | ♥♡
 Полёт    | Глянец  | Зз Ээ  | KК
 Թռիչք    | Հայերեն | ՋՁԶ Շ  | հh

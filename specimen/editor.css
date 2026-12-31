@@ -12,8 +12,8 @@ body.mono{--font:var(--fixed)}
 .dark{background:var(--ink);color:var(--paper);--rule:#3d574d;--muted:#bdd0c5;--focus:var(--gold)}
 .wrap{width:min(88%,1344px);margin-inline:auto}
 a{color:inherit;text-underline-offset:4px}
-button,input,textarea,select{font:inherit;color:inherit}
-button,select,summary,input[type=range]{cursor:pointer}
+button,input,textarea{font:inherit;color:inherit}
+button,summary,input[type=range]{cursor:pointer}
 button{border:0;background:none;padding:0;gap:8px;min-height:40px}
 button,a,summary{touch-action:manipulation}
 button:hover,a:hover,summary:hover{color:#147654}
@@ -27,7 +27,7 @@ h3{font:inherit}
 .icons{position:absolute;width:0;height:0}
 .icon{display:inline-block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter;flex:none}
 .icon-btn{width:42px}
-button,.mast,nav,nav a,.sample-bar,.presets,.tools,.tools div,.readout,.tabs,.section-head,.glyph-info,.alternates,.packages a,.singles,.feature label{display:flex;align-items:center}
+button,.mast,nav,nav a,.sample-bar,.presets,.tools,.tools div,.readout,.tabs,.section-head,.glyph-info,.alternates,.packages a,.singles{display:flex;align-items:center}
 [hidden]{display:none}
 button{justify-content:center}
 .mast,.readout,.section-head,.glyph-info,.packages a{justify-content:space-between}
@@ -98,8 +98,16 @@ output{min-width:54px;font-variant-numeric:tabular-nums}
 #features h2{margin-bottom:26px}
 .feature{display:grid;grid-template-columns:minmax(245px,27%) minmax(0,1fr);align-items:center;gap:18px;padding:22px 0;border-top:1px solid var(--rule)}
 .feature>button{justify-self:start}
-.feature label{gap:16px}
-select{background:var(--paper);border:1px solid var(--rule);padding:7px 8px;border-radius:3px}
+#step{border:0;margin:0;padding:0;min-width:0}
+#step legend{padding:0;margin-bottom:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);max-width:224px;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.steps label{position:relative;cursor:pointer}
+.steps label+label{border-left:1px solid var(--rule)}
+.steps input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.steps span{display:grid;place-items:center;min-height:40px;font-size:14px;font-variant-numeric:tabular-nums}
+.steps label:hover input:not(:checked)+span{background:#e2ebe0}
+.steps input:checked+span{background:var(--ink);color:var(--gold)}
+.steps input:focus-visible+span{outline:2px solid currentColor;outline-offset:-4px}
 .examples{font-size:clamp(28px,4vw,56px);line-height:1.4;overflow-wrap:anywhere}
 .scroll{overflow:auto}
 #pixels,.fixed{font-family:var(--fixed)}
