@@ -8,6 +8,8 @@
 EpopsType is a pixel font for Latin, Cyrillic and Armenian text.
 The square letters of [OpenCode](https://opencode.ai/font) inspired its design.
 
+**[Try the editor](https://benzlokzik.github.io/epops-type/)** · [Full character sheet](https://benzlokzik.github.io/epops-type/glyphs/)
+
 ![EpopsType with two hearts and the word Flight in three scripts — Flight, Полёт, Թռիչք](docs/scripts.svg)
 
 **[OTF](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)** ·
@@ -68,6 +70,7 @@ Read the grid from top to bottom. A slash separates rows. A number sign fills a 
 
 Each push to `main` starts the [Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml).
 For a manual build, select **Run workflow**. Each run publishes 12 fonts, three ZIP files, both previews and `SHA256SUMS`.
+Runs on `main` also publish both previews to GitHub Pages.
 The tag `build-N.M` identifies run `N` and attempt `M`.
 
 <details>

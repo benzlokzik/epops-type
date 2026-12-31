@@ -44,3 +44,29 @@ jobs:
             --title "EpopsType · build $build" \
             --notes "Each ZIP contains all four styles. Choose OTF or TTF for desktop use and WOFF2 for the web. Both HTML previews work offline." \
             EpopsType*.{otf,ttf,woff2,zip,html} SHA256SUMS
+      - name: Prepare the Pages site
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p _site/glyphs
+          cp dist/EpopsType.html _site/index.html
+          cp dist/EpopsType-Glyphs.html _site/glyphs/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: _site
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
