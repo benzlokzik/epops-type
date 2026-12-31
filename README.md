@@ -33,11 +33,12 @@ For a sharp Mono grid, set the size to a multiple of 8 px.
 ## Check the characters
 
 Download the two HTML files from the [latest release](https://github.com/benzlokzik/epops-type/releases/latest).
-Open each file in a browser. The files include the fonts and work offline.
+Open each file in a browser. Both previews work offline.
+The download links in the editor require an internet connection and point to the latest GitHub release.
 
 | File | Contents |
 | --- | --- |
-| [EpopsType.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType.html) | A multiline editor, a glyph viewer and all three font packages |
+| [EpopsType.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType.html) | A multiline editor, a glyph viewer and links to the font files |
 | [EpopsType-Glyphs.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-Glyphs.html) | 373 visible characters, 6 ligatures, 206 kerning pairs and 2 alternate forms |
 
 The font includes all 128 ASCII codes, the currency signs ֏ ₽ $ € and the hearts ♥ ♡.

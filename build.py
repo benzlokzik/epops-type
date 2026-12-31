@@ -339,7 +339,7 @@ def specimen(template, filename, assets):
         if tag in page:
             code = (source / script).read_text(encoding="utf-8")
             page = page.replace(tag, f"<script>{code}</script>")
-    types = {".otf": "font/otf", ".woff2": "font/woff2", ".zip": "application/zip"}
+    types = {".otf": "font/otf", ".woff2": "font/woff2"}
     for asset in assets:
         path = asset.relative_to(ROOT).as_posix()
         mime = types[asset.suffix]
@@ -355,10 +355,8 @@ if __name__ == "__main__":
     otfs = [build(mono, shade, truetype=False) for mono, shade in styles]
     ttfs = [build(mono, shade, truetype=True) for mono, shade in styles]
     webfonts = [path.with_suffix(".woff2") for path in ttfs]
-    packages = []
     for extension, files in (("OTF", otfs), ("TTF", ttfs), ("WOFF2", webfonts)):
         package = DIST / f"EpopsType-{extension}.zip"
-        packages.append(package)
         with ZipFile(package, "w") as archive:
             for path in files:
                 archive.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)
@@ -366,6 +364,6 @@ if __name__ == "__main__":
     run_path(str(BASELINE / "build.py"), run_name="__main__")
     data = dumps(layout_data(OUT / "EpopsType.otf"), ensure_ascii=False)
     (ROOT / "specimen/layout.js").write_text(f"const layout = {data};\n", encoding="utf-8")
-    assets = otfs + webfonts + packages + [BASELINE / "Camoding.otf", BASELINE / "CamodingShade.otf"]
+    assets = webfonts + [BASELINE / "Camoding.otf", BASELINE / "CamodingShade.otf"]
     specimen("index.html", "EpopsType.html", assets)
     specimen("glyphs.html", "EpopsType-Glyphs.html", otfs)
