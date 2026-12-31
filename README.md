@@ -1,0 +1,73 @@
+# EpopsType
+
+[![Latest release](https://img.shields.io/github/v/release/benzlokzik/epops-type?label=release&color=24624d)](https://github.com/benzlokzik/epops-type/releases/latest)
+[![OpenType CFF](https://img.shields.io/badge/OpenType-CFF-24624d)](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)
+[![Character set](https://img.shields.io/badge/scripts-3-ffcf5c)](docs/EpopsType-Light.png)
+
+EpopsType is a pixel font for Latin, Cyrillic and Armenian text.
+The square letters of [OpenCode](https://opencode.ai/font) inspired its design.
+The first application was a [camera board](specimen/plain.jpg).
+
+![EpopsType with two hearts and the word Flight in three scripts — Flight, Полёт, Թռիչք](docs/scripts.svg)
+
+**[Download the four fonts](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)** ·
+[Character sheet on light](docs/EpopsType-Light.png) ·
+[Character sheet on dark](docs/EpopsType-Dark.png)
+
+## Select a font
+
+![Gate 07 in EpopsType, Shade, Mono and Mono Shade](docs/styles.svg)
+
+- **EpopsType** adjusts the width to each character.
+- **Mono** gives each character one cell. At 16 px, each cell is 12 px wide.
+- **Shade** adds a gray fill inside the letters. It is optional in both widths.
+
+Extract the ZIP file. Open the required OTF file and select **Install**.
+For a sharp Mono grid, set the size to a multiple of 8 px.
+
+## Check the characters
+
+Download the two HTML files from the [latest release](https://github.com/benzlokzik/epops-type/releases/latest).
+Open each file in a browser. The files include the fonts and work offline.
+
+| File | Contents |
+| --- | --- |
+| [EpopsType.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType.html) | A text field, style controls and a preview of the board |
+| [EpopsType-Glyphs.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-Glyphs.html) | 373 visible characters, 6 ligatures, 206 kerning pairs and 2 alternate forms |
+
+The font includes all 128 ASCII codes, the currency signs ֏ ₽ $ € and the hearts ♥ ♡.
+The ASCII control codes have zero width. Use U+2400–U+241F and U+2421 to show their symbols.
+
+| OpenType setting | Effect |
+| --- | --- |
+| `liga` | Joins `ff`, `fi`, `fl`, `ffi`, `ffl` and `եւ`. Mono keeps one cell for each input character. |
+| `kern` | Adjusts the space between pairs in the proportional fonts. |
+| `ss01`, `ss02` | Select alternate Armenian letter forms. Both settings are off by default. |
+
+## Build from source
+
+Install [uv](https://docs.astral.sh/uv/). In the project directory, run `uv run build.py`.
+
+The build puts four OTF files in `fonts/`. It puts the ZIP file and the two HTML files in `dist/`.
+To update the two SVG images in this file, run `uv run tools/preview.py`.
+
+| Directory | Contents |
+| --- | --- |
+| [src](src/) | Character grids, alternate forms and kerning values |
+| [specimen](specimen/) | HTML templates and board images |
+| [archive](archive/) | Earlier source files. The text preview uses version 1.100 for comparison. |
+| [tools](tools/) | Preview generator and KiCad utility |
+
+Each row in [glyphs.txt](src/glyphs.txt) gives the character, its descent in cells and its grid.
+Read the grid from top to bottom. A slash separates rows. A number sign fills a cell. A period leaves it empty.
+
+<details>
+<summary>LC70 Rev C board</summary>
+
+The [KiCad utility](tools/embed.py) requires KiCad CLI, Fontconfig and the LC70 Rev C project.
+Build the fonts first. Run `uv run tools/embed.py INPUT.kicad_pcb OUTPUT.kicad_pcb` with a new output file name.
+
+The utility puts all four fonts in the board file. It uses EpopsType for `camoding` and `REV C` on the front.
+It keeps the original text on the back. Check the silkscreen and run the design rule check before fabrication.
+
+</details>

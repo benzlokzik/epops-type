@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EpopsType 1.200 — шрифт для LC70</title>
+<style>
+@font-face{font-family:Plain;src:url(../fonts/EpopsType.otf)}
+@font-face{font-family:Shade;src:url(../fonts/EpopsTypeShade.otf)}
+@font-face{font-family:Mono;src:url(../fonts/EpopsTypeMono.otf)}
+@font-face{font-family:MonoShade;src:url(../fonts/EpopsTypeMonoShade.otf)}
+@font-face{font-family:Old;src:url(../archive/v1.100/Camoding.otf)}
+@font-face{font-family:OldShade;src:url(../archive/v1.100/CamodingShade.otf)}
+*{box-sizing:border-box}
+:root{--ink:#132e24;--line:#c8d2c8;--paper:#f9faf5;--jade:#396153;--gold:#ffcf5c;--pad:clamp(16px,5vw,86px)}
+body{--old:Old;--plain:Plain;--fixed:Mono;--font:var(--plain);margin:0 auto;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+body.shaded{--old:OldShade,Old;--plain:Shade,Plain;--fixed:MonoShade,Mono}
+body.mono{--font:var(--fixed)}
+header,.samples,footer,.proof{max-width:1550px;margin:auto;padding-inline:var(--pad)}
+header,footer,.row,.toolbar,.controls,button,label,.links{display:flex;align-items:center}
+header,footer,.toolbar{justify-content:space-between}
+header{height:74px}
+h1{font:normal 30px/1 Plain;margin:0}
+header span,small{font-size:14px;color:var(--jade)}
+main{display:grid;grid-template-columns:55fr 45fr;border-block:1px solid var(--line);background:#edf1e8}
+.test{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:28px 4vw 28px var(--pad)}
+.toolbar,.controls,.links{gap:10px;flex-wrap:wrap}
+.controls{gap:7px}
+button,input,select{font:inherit;color:inherit}
+button,select{border:1px solid #b8c5bb;background:transparent;padding:7px 12px;border-radius:4px;cursor:pointer;min-height:36px;justify-content:center}
+button:hover{background:#dce7dc}
+:focus-visible{outline:3px solid #ad7125;outline-offset:3px}
+button[role=switch]{gap:10px;font-size:15px}
+button[aria-checked=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+button i{width:29px;height:16px;border-radius:20px;position:relative;background:#788f82}
+button i:before{content:'';position:absolute;left:3px;top:3px;border-radius:50%;width:10px;height:10px;background:white}
+button[aria-checked=true] i{background:var(--gold)}
+button[aria-checked=true] i:before{left:16px;background:var(--ink)}
+.type{font-family:var(--font);font-feature-settings:var(--features);font-synthesis:none;letter-spacing:normal}
+#entry{width:100%;padding:0 0 .11em;background:none;border:0;border-bottom:1px solid #aebfb4;font-size:8vw;line-height:1.28;margin:26px 0}
+#entry:focus{outline:none;border-color:var(--ink)}
+#measure{position:fixed;visibility:hidden;white-space:pre;font-size:80px;left:0;top:0;pointer-events:none}
+.presets{font-size:15px;gap:6px}
+.presets button{padding:6px 9px}
+.hearts{display:inline-flex;gap:6px}
+.heart{font-size:24px;line-height:1}
+figure{min-width:0;width:100%;margin:0;position:relative;overflow:hidden;background:#214332;min-height:clamp(330px,28vw,560px)}
+img{display:block;width:100%;position:absolute;height:100%;object-fit:cover;transform:scale(1.11);object-position:50% 54%}
+figcaption{position:absolute;bottom:15px;left:18px;background:#102e24e6;color:#f8f9f4;padding:4px 9px;border-radius:3px;font-size:13px}
+.proof{background:var(--paper);padding-block:26px}
+.versions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;text-align:center}
+.versions>div{min-width:0}
+h2,h3{font-size:16px;font-weight:500;margin:0;color:var(--jade)}
+.versions h3{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.line{white-space:nowrap;line-height:var(--sample-height,1.42);display:block;font-size:var(--sample,4.35vw)}
+.old .line{font-family:var(--old);color:#65776d}
+.new .line{font-family:var(--plain);color:#07573f}
+.fixed .line,#pixels{font-family:var(--fixed)}
+.fixed .line{font-size:var(--sample-mono,4.35vw)}
+.samples{padding-bottom:10px}
+.row{border-top:1px solid var(--line);gap:2vw;padding:18px 0}
+.row h2{flex:0 0 16%;color:var(--jade)}
+.stack{min-width:0;flex:auto}
+.alphabet{font-size:clamp(20px,2.4vw,36px);line-height:1.4;word-break:break-all}
+body.mono .alphabet{font-size:var(--step)}
+.alphabet span{display:block}
+#pixels{white-space:pre;font-size:24px;line-height:1.5;overflow:auto;background:repeating-linear-gradient(90deg,#dae4da 0 1px,transparent 1px 18px);padding-block:9px}
+select{margin-top:8px;font-size:14px;padding:4px 8px}
+#spacing{margin:0 0 12px}
+details{margin-top:12px;font-size:15px;color:var(--jade)}
+summary{cursor:pointer;width:fit-content}
+#ascii{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+#ascii div{background:var(--paper);text-align:center;display:grid;align-content:space-between;align-items:center;padding:5px 0;gap:2px}
+#ascii .special{background:#e8efe7}
+#ascii small{font:11px/1.3 ui-monospace,monospace}
+#ascii .type{font-size:24px;line-height:1.34;color:var(--ink);height:32px}
+footer{padding-block:22px 34px;border-top:1px solid var(--line);gap:12px;font-size:14px;color:var(--jade);flex-wrap:wrap}
+a{color:var(--ink);text-underline-offset:4px}
+.links{gap:16px}
+@media(max-width:980px){header{height:65px}h1{font-size:24px}main{grid-template-columns:1fr}.test{padding:24px var(--pad)}figure{min-height:0;aspect-ratio:2.55}img{transform:scale(1);object-position:50% 56%}#entry{margin:21px 0;font-size:16vw}.row{display:block}.row h2{margin-bottom:10px}.alphabet{font-size:clamp(20px,3.1vw,30px)}button{padding:6px 10px}.controls{gap:6px}select{margin:0 0 0 10px}}
+@media(max-width:630px){.alphabet{font-size:22px;line-height:1.55}header span{font-size:12px}figure{aspect-ratio:1.55}figcaption{left:12px;bottom:9px;font-size:12px}.controls,.toolbar,button[role=switch],.versions h3{font-size:13px}.versions h3{margin-bottom:8px;padding-bottom:8px}#ascii{grid-template-columns:repeat(8,minmax(0,1fr))}}
+</style>
+<header><h1>EpopsType</h1><span>1.200 &nbsp; / &nbsp; LC70 Rev C</span></header>
+<main>
+<section class="test" aria-label="Пример набора">
+<div class="toolbar"><label for="entry">Свой текст</label><div class="controls">
+<button id="mono" role="switch" aria-checked="false">Mono <i></i></button>
+<button id="shade" role="switch" aria-checked="false">Shade <i></i></button></div></div>
+<input class="type" id="entry" aria-label="Текст для проверки шрифта" spellcheck="false" autocapitalize="off" autocomplete="off" value="camoding">
+<span aria-hidden="true" class="type" id="measure"></span>
+<div class="controls presets"><button data-text="camoding">camoding</button><button data-text="Глянец">Глянец</button><button data-text="Հայերեն" lang="hy">Հայերեն</button><button data-text="Video">Video</button><span class="hearts"><button class="heart type" aria-label="Добавить закрашенное сердце">♥</button><button class="heart type" aria-label="Добавить контурное сердце">♡</button></span></div>
+</section>
+<figure><img alt="Надписи camoding и REV C под камерой"><figcaption id="caption"></figcaption></figure>
+</main>
+<section class="proof" aria-label="Сравнение букв">
+<div class="versions">
+<div class="old"><h3>Было · 1.100</h3></div>
+<div class="new"><h3>Сейчас · 1.200</h3></div>
+<div class="fixed"><h3>Mono · 1.200</h3></div>
+</div>
+</section>
+<section class="samples" aria-label="Набор и алфавиты">
+<div class="row"><h2>OpenType</h2><div class="stack">
+<div class="controls" id="spacing"><button id="liga" role="switch" aria-checked="true">Лигатуры <i></i></button><button id="kern" role="switch" aria-checked="true">Кернинг <i></i></button><button id="ss01" role="switch" aria-checked="false">ss01 <i></i></button><button id="ss02" role="switch" aria-checked="false">ss02 <i></i></button><small id="metric"></small></div>
+<div class="alphabet type">office ff fi fl ffi ffl եւ և<br>AV Ta Yo fflT ԼՏ Տա</div></div></div>
+<div class="row"><h2>Русский текст</h2><div class="stack">
+<div class="alphabet type ru" lang="ru">«Глянец» · Тираж · Группа<br>когда стиль тень оттиск<br>Зеркало · Экран · Зз Ээ</div>
+<small>Для сравнения интервалов переключить кернинг в пропорциональном наборе.</small>
+</div></div>
+<div class="row"><h2><label for="size">Сетка Mono</label><select id="size" aria-label="Размер Mono в пикселях"><option>8 px</option><option>16 px</option><option selected>24 px</option><option>32 px</option></select></h2>
+<div class="stack"><div id="pixels" class="type">camoding | office | 0O 1Il | ♥♡
+Зеркало  | ff ffi | Зз Ээ  | KК
+Հայերեն  | Իմ էջը | ՋՁԶ Շ  | հh
+Video    | * Vv   | ֏₽ $€  | VK</div></div></div>
+<div class="row"><h2>Латиница</h2><div class="alphabet type"><span>ABCDEFGHIJKLMNOPQRSTUVWXYZ</span><span>abcdefghijklmnopqrstuvwxyz</span></div></div>
+<div class="row"><h2>Кириллица</h2><div class="alphabet type"><span>АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ</span><span>абвгдеёжзийклмнопрстуфхцчшщъыьэюя</span></div></div>
+<div class="row"><h2>Армянский</h2><div class="alphabet type" lang="hy"><span>ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ</span><span>աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև</span></div></div>
+<div class="row"><h2>ASCII · 00–7F</h2><div class="stack">
+<div id="printable" class="alphabet type"></div>
+<details><summary>Все 128 кодов ASCII</summary><p>Зелёные ячейки показывают обозначения управляющих кодов. Для пробела оставлена пустая ячейка 20. Номера указаны в шестнадцатеричной системе.</p><div id="ascii"></div></details>
+</div></div>
+<div class="row"><h2>Валюты</h2><div class="alphabet type money">1 000 ֏ &nbsp; 500 ₽ &nbsp; $25 &nbsp; 20 €</div></div>
+<div class="row"><h2>Другие знаки</h2><div class="alphabet type">+−×÷= ± ° µ Ω № &nbsp; ♥ ♡</div></div>
+</section>
+<footer><span>EpopsType · OpenType CFF</span><div class="links">
+<a download="EpopsType.otf" href="../fonts/EpopsType.otf">EpopsType</a>
+<a download="EpopsTypeShade.otf" href="../fonts/EpopsTypeShade.otf">Shade</a>
+<a download="EpopsTypeMono.otf" href="../fonts/EpopsTypeMono.otf">Mono</a>
+<a download="EpopsTypeMonoShade.otf" href="../fonts/EpopsTypeMonoShade.otf">Mono Shade</a>
+</div></footer>
+<script>
+const $=s=>document.querySelector(s)
+const entry=$('#entry'), measure=$('#measure'), size=$('#size')
+const images=['../specimen/plain.jpg','../specimen/shade.jpg']
+const state={mono:false,shade:false,liga:true,kern:true,ss01:false,ss02:false}
+function child(parent,tag,text,cls=''){
+ const e=document.createElement(tag)
+ e.className=cls
+ e.textContent=text
+ parent.appendChild(e)
+ return e
+}
+for(const column of document.querySelectorAll('.versions div')){
+ for(const line of ['ՋՁԶ ՇԻՒ','Իմ էջը','KК * Vv','֏ ₽ $ €','Глянец']) child(column,'span',line,'line type')
+}
+const controlNames='NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN EM SUB ESC FS GS RS US'.split(' ')
+for(let i=0;i<128;i++){
+ const isCtrl=i<32||i===127
+ const hex=i.toString(16).padStart(2,'0').toUpperCase()
+ const label=controlNames[i] || (i===127?'DEL':i===32?'SP':'')
+ const cell=child($('#ascii'),'div','',isCtrl?'special':'')
+ child(cell,'small',hex)
+ child(cell,'span',String.fromCodePoint(i===127?0x2421:i<32?0x2400+i:i),'type')
+ child(cell,'small',label)
+}
+for(let i=32;i<127;i+=32)child($('#printable'),'span',Array.from({length:Math.min(32,127-i)},(_,n)=>String.fromCodePoint(i+n)).join(''))
+function fit(){
+ measure.textContent=entry.value||'camoding'
+ const width=measure.getBoundingClientRect().width
+ const px=Math.min(entry.clientWidth*.205,(entry.clientWidth-4)*80/Math.max(1,width))
+ entry.style.fontSize=Math.max(16,state.mono?Math.floor(px/8)*8:px)+'px'
+ document.body.style.setProperty('--step',Math.max(16,Math.min(32,8*Math.floor($('#pixels').clientWidth/234)))+'px')
+ const available=$('.fixed').clientWidth
+ const step=Math.min(available/6.05,Math.max(16,8*Math.min(8,Math.floor(available/52))))
+ const proof=$('.versions')
+ proof.style.setProperty('--sample',step/0.96+'px')
+ proof.style.setProperty('--sample-mono',step+'px')
+ proof.style.setProperty('--sample-height',Math.ceil(step*1.35+9)+'px')
+}
+function refresh(){
+ const {mono,shade,kern,liga,ss01,ss02}=state
+ for(const btn of document.querySelectorAll('[role=switch]'))btn.setAttribute('aria-checked',String(state[btn.id] && !(mono&&btn.id==='kern')))
+ $('#kern').disabled=mono
+ document.body.classList.toggle('mono',mono)
+ document.body.classList.toggle('shaded',shade)
+ document.body.style.setProperty('--features','"ss01" '+Number(ss01)+', "ss02" '+Number(ss02)+', "liga" '+Number(liga)+', "kern" '+Number(kern&&!mono))
+ $('#metric').textContent=mono?'Mono · шаг в шесть пикселей при 8 px':'Пропорциональный набор'
+ $('img').src=images[Number(shade)]
+ $('#caption').textContent=shade?'Вариант · EpopsType Shade':'На плате · EpopsType'
+ fit()
+ document.fonts.ready.then(fit)
+}
+for(const b of document.querySelectorAll('[data-text]'))b.onclick=()=>{entry.value=b.dataset.text;entry.setSelectionRange(entry.value.length,entry.value.length);fit();entry.focus()}
+for(const b of document.querySelectorAll('.heart'))b.onclick=()=>{entry.setRangeText(b.textContent,entry.selectionStart,entry.selectionEnd,'end');fit();entry.focus()}
+for(const btn of document.querySelectorAll('[role=switch]'))btn.onclick=()=>{state[btn.id]=!state[btn.id];refresh()}
+size.onchange=()=>{
+ const px=parseInt(size.value)
+ $('#pixels').style.fontSize=px+'px'
+ $('#pixels').style.backgroundSize=(px*0.75)+'px 100%'
+ $('#pixels').style.backgroundImage='linear-gradient(90deg,#dae4da 0 1px,transparent 1px)'
+}
+entry.oninput=fit
+entry.setSelectionRange(entry.value.length,entry.value.length)
+window.onresize=fit
+refresh()
+</script>
+</html>

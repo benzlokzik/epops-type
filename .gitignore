@@ -1,0 +1,18 @@
+.DS_Store
+__pycache__/
+.venv/
+*.py[cod]
+
+# Build products
+/fonts/
+/dist/
+/specimen/layout.js
+/archive/*/*.otf
+/archive/*/*.html
+/archive/comparison.png
+LC70-RevC-preview.kicad_pcb
+
+# Local shortcuts to the downloads
+/EpopsType*.html
+/EpopsType-*.zip
+/Camoding*.html

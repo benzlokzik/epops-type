@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+@font-face{font-family:EpopsType;src:url(../fonts/EpopsType.otf) format("opentype");font-display:block}
+@font-face{font-family:Shade;src:url(../fonts/EpopsTypeShade.otf) format("opentype");font-display:block}
+@font-face{font-family:Mono;src:url(../fonts/EpopsTypeMono.otf) format("opentype");font-display:block}
+@font-face{font-family:MonoShade;src:url(../fonts/EpopsTypeMonoShade.otf) format("opentype");font-display:block}
+*{box-sizing:border-box}
+body{--paper:#f8f6ee;--ink:#112c24;--accent:#ed502c;--rule:#b6bfb4;--soft:#66796f;--u:min(100vw / 1080,100svh / 1350);
+  margin:0;background:var(--paper);color:var(--ink);font:normal calc(40 * var(--u))/1 EpopsType,sans-serif;
+  font-kerning:none;font-variant-ligatures:none;font-synthesis:none}
+body:target{--paper:#102b24;--ink:#f7f5e9;--accent:#ffcf5c;--rule:#45625a;--soft:#aabdb2}
+main{width:calc(1080 * var(--u));margin:auto}
+.sheet{height:calc(1350 * var(--u));padding:calc(44 * var(--u)) calc(54 * var(--u));display:flex;flex-direction:column;
+  justify-content:space-between;background:var(--paper);position:relative;break-inside:avoid}
+.sheet+.sheet:before{content:"";position:absolute;inset:0 5% auto;height:calc(2 * var(--u));background:var(--rule)}
+section+section,.rule{border-top:max(1px,calc(1.7 * var(--u))) solid var(--rule);padding-top:calc(19 * var(--u))}
+.line,.row,.pair,.band{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;direction:ltr}
+.line{height:calc(64 * var(--u));font-size:calc(var(--size, 41.66667) * var(--u))}
+.line>span{display:block;text-align:center}
+.latin,.digits{--size:50}
+.latin+.latin{position:relative;bottom:calc(3 * var(--u))}
+.latin+.line:last-child{position:relative;top:calc(7 * var(--u))}
+.cyrillic{--size:37.5}
+.armenian,.controls{--size:33.33333}
+[data-face="mono"],[data-face="monoShade"]{--size:32}
+[data-face="mono"]{font-family:Mono}
+[data-face="shade"]{font-family:Shade}
+[data-face="monoShade"]{font-family:MonoShade}
+:is([data-face="mono"],[data-face="monoShade"]) .line{--size:32}
+:is([data-face="mono"],[data-face="monoShade"]) .latin{--size:40}
+:is([data-face="mono"],[data-face="monoShade"]) .digits{--size:48}
+.hot,.arrow{color:var(--accent)}
+.arrow{font:normal calc(28 * var(--u))/1 Arial,sans-serif}
+.before,.muted{color:var(--soft)}
+.after{color:var(--ink)}
+.label,.code,.meta{font:normal calc(22 * var(--u))/1.25 EpopsType,sans-serif;font-kerning:normal}
+.label,.code{color:var(--soft)}
+.meta{font-size:calc(25 * var(--u))}
+.short{height:calc(65 * var(--u));font-size:calc(40 * var(--u))}
+.short>.code{flex:0 0 calc(82 * var(--u))}
+.short:first-child{font-size:calc(35 * var(--u))}
+.short .row{flex:1}
+.short .arrow{font-size:calc(20 * var(--u))}
+.short .pair{gap:calc(8 * var(--u))}
+:is([data-face="mono"],[data-face="monoShade"]) .short{font-size:calc(28 * var(--u))}
+.band{font-size:calc(35 * var(--u));height:calc(68 * var(--u));gap:calc(24 * var(--u))}
+.band:after{content:"";flex:1;height:max(1px,calc(1.5 * var(--u)));background:var(--rule)}
+.band .label{order:1}
+.legend{display:flex;align-items:center;gap:calc(17 * var(--u));font-size:calc(24 * var(--u))}
+.legend .label{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:center;gap:0 calc(17 * var(--u))}
+.grid .pair{justify-content:center;gap:calc(10 * var(--u));font-size:calc(var(--pair-size,38) * var(--u));line-height:1.26}
+.grid .arrow{font-size:calc(21 * var(--u))}
+.pair>span{display:inline-block}
+.pair{font-kerning:none;font-variant-ligatures:none}
+.kern .before{font-kerning:none;font-feature-settings:"kern" 0,"liga" 1}
+.kern .after{font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1}
+.liga .before{font-feature-settings:"liga" 0}
+.liga .after,.joined{font-feature-settings:"liga" 1}
+.faces{--cols:4;--pair-size:42}
+.faces .pair{height:calc(105 * var(--u))}
+.faces .meta{text-align:center;height:calc(52 * var(--u))}
+.styles{--cols:2;--pair-size:42}
+.styles .meta{text-align:center}
+.styles .pair{height:calc(94 * var(--u))}
+.pair-list{flex:var(--rows);display:flex;flex-direction:column;padding-top:calc(12 * var(--u))}
+.pair-list .grid{flex:1}
+.pair-list .band{font-size:calc(28 * var(--u))}
+.pair-list .label{font-size:calc(21 * var(--u))}
+.kern-sheet[id^="cyrillic"] .grid .pair{gap:calc(7 * var(--u))}
+.kern-sheet[id^="cyrillic"] .grid .arrow{font-size:calc(18 * var(--u))}
+.kern-sheet{gap:calc(11 * var(--u))}
+.kern-sheet>.row{height:calc(60 * var(--u))}
+.kern-sheet>.row .meta{font-size:calc(33 * var(--u))}
+.spec-example{font-size:calc(70 * var(--u));height:calc(140 * var(--u));justify-content:space-evenly}
+.spec-example .arrow{font-size:calc(42 * var(--u))}
+.reference{--cols:5}
+.reference .grid{flex:1;padding-block:calc(10 * var(--u))}
+.reference .symbol{display:flex;align-items:center;gap:calc(14 * var(--u))}
+.reference .symbol>span:first-child{width:calc(68 * var(--u));font-size:calc(73 * var(--u))}
+.reference .code{font-size:calc(19 * var(--u));padding-top:calc(12 * var(--u));display:block}
+.reference .row{height:calc(85 * var(--u))}
+@media screen and (max-width:680px){
+  .sheet:not(.overview){--u:min(100vw / 570,1px);height:auto;padding:calc(28 * var(--u)) 5%;gap:calc(16 * var(--u))}
+  .sheet:not(.overview) .band{font-size:calc(27 * var(--u));height:calc(54 * var(--u));gap:calc(14 * var(--u))}
+  .sheet:not(.overview) :is(.meta,.code,.label,.legend){font-size:calc(19 * var(--u))}
+  .legend{gap:calc(8 * var(--u));flex-wrap:wrap}
+  .legend .label{margin-left:auto}
+  .legend .arrow{font-size:calc(20 * var(--u))}
+  .kern-sheet>.row .meta{font-size:calc(24 * var(--u))}
+  .kern-sheet .pair-list{flex:auto}
+  .kern-sheet .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(14 * var(--u)) calc(8 * var(--u))}
+  .kern-sheet .grid .pair{font-size:calc(33 * var(--u));gap:calc(7 * var(--u))}
+  #armenian .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-example{font-size:calc(36 * var(--u));height:calc(76 * var(--u))}
+  .spec-example .arrow{font-size:calc(25 * var(--u))}
+  .faces,.styles{gap:0;--pair-size:24}
+  .faces .pair,.styles .pair{height:calc(80 * var(--u));gap:calc(1.5 * var(--u))}
+  .faces .arrow,.styles .arrow{font-size:calc(15 * var(--u))}
+  .faces .meta{height:calc(55 * var(--u));font-size:calc(16 * var(--u))}
+  .reference .grid{--cols:3;gap:calc(32 * var(--u)) calc(14 * var(--u))}
+  .reference .symbol>span:first-child{width:calc(55 * var(--u));font-size:calc(61 * var(--u))}
+  .reference .symbol{gap:calc(9 * var(--u))}
+  .reference .row{height:calc(62 * var(--u))}
+}
+@page{size:8in 10in;margin:0}
+@media print{body{--u:calc(8in / 1080);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet+.sheet:before{display:none}}
+</style>
+<body id="dark">
+<main>
+<article class="sheet overview" id="regular" aria-label="Все знаки">
+<section aria-label="Латиница" lang="en">
+  <div class="line latin">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+  <div class="line latin">abcdefghijklmnopqrstuvwxyz</div>
+  <div class="line">ÀÁÄÈÉËÌÍÒÓÖÙÚÜÝàáäèéëìíòóöùúüýÿ</div>
+</section>
+<section aria-label="Кириллица">
+  <div class="line cyrillic">АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ</div>
+  <div class="line cyrillic">абвгдеёжзийклмнопрстуфхцчшщъыьэюя</div>
+  <div class="line cyrillic">ЀЂЃЄЅІЇЈЉЊЋЌЍЎЏҐѐђѓєѕіїјљњћќѝўџґ</div>
+</section>
+<section aria-label="Армянский алфавит" lang="hy">
+  <div class="line armenian">ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ</div>
+  <div class="line armenian">աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև</div>
+</section>
+<section aria-label="Цифры, валюты, пунктуация и другие знаки">
+  <div class="line digits">0123456789֏₽$€№%°µΩ♥♡</div>
+  <div class="line">.,:;!?…·•“”„‘’«»'"ՙ՚՛՜՝՞՟։֊</div>
+  <div class="line">+-−×÷=±*/\|_–—()[]{}&lt;&gt;#@&amp;^~`←↑→↓</div>
+</section>
+<section class="summary" aria-label="Лигатуры и кернинг"></section>
+<section aria-label="Обозначения управляющих кодов">
+  <div class="line controls">␀␁␂␃␄␅␆␇␈␉␊␋␌␍␎␏␐␑␒␓␔␕␖␗␘␙␚␛␜␝␞␟␠␡␣</div>
+</section>
+</article>
+</main>
+<script src="layout.js"></script>
+<script>
+const main=document.querySelector('main')
+const first=document.getElementById('regular')
+const faces={regular:'Обычный',shade:'Shade',mono:'Mono',monoShade:'Mono Shade'}
+function item(parent,cls='',text='',tag='div'){
+  const e=document.createElement(tag)
+  e.className=cls
+  e.textContent=text
+  parent.append(e)
+  return e
+}
+function sheet(id,cls,label){
+  const node=item(main,'sheet '+cls,'','article')
+  node.id=id
+  node.setAttribute('aria-label',label)
+  return node
+}
+function band(root,name,note){
+  const e=item(root,'band')
+  item(e,'',name,'span')
+  item(e,'label',note,'span')
+}
+function pair(root,text,feature,face){
+  const e=item(root,'pair '+feature)
+  if(face)e.dataset.face=face
+  e.dataset.value=text
+  item(e,'before',text,'span')
+  item(e,'arrow','→','span').setAttribute('aria-hidden','true')
+  item(e,'after',text,'span')
+  return e
+}
+function shortRow(root,label){
+  const row=item(root,'row short')
+  item(row,'code',label)
+  return item(row,'row')
+}
+function legend(root,tag){
+  const el=item(root,'legend')
+  item(el,'muted','Выключено')
+  item(el,'arrow','→')
+  item(el,'','Включено')
+  item(el,'label',tag)
+}
+for(const line of first.querySelectorAll('.line')){
+  const chars=Array.from(line.textContent)
+  line.replaceChildren()
+  for(const char of chars)item(line,char==='♥'||char==='♡'?'hot':'',char,'span')
+}
+function overview(page,face){
+  page.dataset.face=face
+  const root=page.querySelector('.summary')
+  const connections=shortRow(root,'liga')
+  for(const text of layout.liga)pair(connections,text,'liga')
+  const spacing=shortRow(root,'kern')
+  if(face.startsWith('mono')){
+    item(spacing,'muted','Фиксированный шаг')
+    item(spacing,'','AV Гл Տա fflT')
+  }else{
+    for(const s of ['AV','Гл','Տա','fflT'])pair(spacing,s,'kern')
+  }
+}
+function featureSheet(){
+  const p=sheet('features','feature-sheet','Лигатуры и варианты букв')
+  legend(p,'OpenType')
+  band(p,'Лигатуры','liga')
+  const grid=item(p,'grid faces')
+  for(const name of Object.values(faces))item(grid,'meta',name)
+  for(const text of layout.liga){
+    for(const face of Object.keys(faces))pair(grid,text,'liga',face)
+  }
+  const tags=Object.keys(layout.variants)
+  band(p,'Варианты',tags.join(' / '))
+  const styles=item(p,'grid styles')
+  for(const [face,name] of Object.entries(faces)){
+    const sample=item(styles)
+    item(sample,'meta',name)
+    const word=pair(sample,'Իմ էջը','alternates',face)
+    word.lastChild.style.fontFeatureSettings=tags.map(tag=>'"'+tag+'" 1').join(',')
+  }
+}
+function kernSheet(id,label,groups,example){
+  const page=sheet(id,'kern-sheet',label)
+  const intro=item(page,'row')
+  item(intro,'meta',label)
+  item(intro,'label','Кернинг  /  '+groups.reduce((n,g)=>n+g.texts.length,0))
+  legend(page,'Поправка в 1/'+layout.upm+' em')
+  if(example)pair(page,example,'kern').classList.add('spec-example')
+  for(const {texts,amount,cols,size,context} of groups){
+    const block=item(page,'pair-list')
+    block.style.setProperty('--rows',Math.ceil(texts.length/cols))
+    const delta=amount>0?'+'+amount:'−'+Math.abs(amount)
+    band(block,delta,context||'')
+    const grid=item(block,'grid')
+    grid.style.setProperty('--cols',cols)
+    grid.style.setProperty('--pair-size',size)
+    for(const s of texts)pair(grid,s,'kern')
+  }
+}
+function kerning(){
+  const rows=Object.entries(layout.kern)
+  function group(script,amount,cols,size,context){
+    const texts=rows.filter(([s,k])=>k===amount && script.test(s)).map(([s])=>s)
+    return {texts,amount,cols,size,context}
+  }
+  const latin=/^(?=.{2}$).*\p{Script=Latin}/u,cyr=/\p{Script=Cyrillic}/u,arm=/\p{Script=Armenian}/u,lig=/^f[fil].+/u
+  kernSheet('latin','Латиница',[group(latin,-60,5,45),group(latin,-30,5,45),group(latin,30,5,45)],'LT AV Yo')
+  kernSheet('cyrillic-a','Кириллица  1/2',[group(cyr,-60,6,36)],'Тираж Год')
+  kernSheet('cyrillic-b','Кириллица  2/2',[group(cyr,-120,6,36),group(cyr,-90,6,36),group(cyr,-30,6,36)],'Глянец')
+  kernSheet('armenian','Армянский и лигатуры',[
+    group(arm,-60,5,44,'Армянский'),group(arm,-30,5,44,'Армянский'),
+    group(lig,-60,4,43,'После лигатур'),group(lig,30,4,43,'После лигатур')],'Տա  fflT')
+}
+function controlSheet(){
+  const sheetEl=sheet('controls','reference','Обозначения управляющих кодов и пробелов')
+  band(sheetEl,'Управляющие коды','ASCII  /  HEX')
+  const names='NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN EM SUB ESC FS GS RS US SP DEL'.split(' ')
+  const grid=item(sheetEl,'grid')
+  const hex=n=>n.toString(16).toUpperCase().padStart(2,'0')
+  for(const [i,name] of [...names,'␣'].entries()){
+    const el=item(grid,'symbol')
+    item(el,'',String.fromCodePoint(i===34?0x2423:0x2400+i),'span')
+    const desc=item(el,'meta',i===34?'U+2423':name)
+    if(i!==34)item(desc,'code',hex(i===33?127:i),'span')
+  }
+  for(const [name,code,c] of [['Пробел','U+0020',' '],['Неразрывный пробел','U+00A0','\u00a0']]){
+    const row=item(sheetEl,'row rule')
+    item(row,'meta',name)
+    item(row,'hot','['+c+']')
+    item(row,'code',code)
+  }
+}
+const template=first.cloneNode(true)
+overview(first,'regular')
+featureSheet()
+kerning()
+for(const [face,name] of Object.entries(faces).slice(1)){
+  const page=template.cloneNode(true)
+  page.id=face
+  page.setAttribute('aria-label',name)
+  const note=item(page,'line face-name')
+  item(note,'meta',name)
+  item(note,'hot','♥♡')
+  page.prepend(note)
+  main.append(page)
+  overview(page,face)
+}
+controlSheet()
+</script>
+</body>
+</html>
