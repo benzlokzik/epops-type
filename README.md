@@ -2,16 +2,17 @@
 
 [![Latest release](https://img.shields.io/github/v/release/benzlokzik/epops-type?label=release&color=24624d)](https://github.com/benzlokzik/epops-type/releases/latest)
 [![Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml)
-[![OpenType CFF](https://img.shields.io/badge/OpenType-CFF-24624d)](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)
+[![Font formats](https://img.shields.io/badge/fonts-OTF%20%2F%20TTF%20%2F%20WOFF2-24624d)](https://github.com/benzlokzik/epops-type/releases/latest)
 [![Character set](https://img.shields.io/badge/scripts-3-ffcf5c)](docs/EpopsType-Light.png)
 
 EpopsType is a pixel font for Latin, Cyrillic and Armenian text.
 The square letters of [OpenCode](https://opencode.ai/font) inspired its design.
-The first application was a [camera board](specimen/plain.jpg).
 
 ![EpopsType with two hearts and the word Flight in three scripts — Flight, Полёт, Թռիչք](docs/scripts.svg)
 
-**[Download the four fonts](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)** ·
+**[OTF](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)** ·
+**[TTF](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-TTF.zip)** ·
+**[WOFF2](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-WOFF2.zip)** ·
 [Character sheet on light](docs/EpopsType-Light.png) ·
 [Character sheet on dark](docs/EpopsType-Dark.png)
 
@@ -23,7 +24,8 @@ The first application was a [camera board](specimen/plain.jpg).
 - **Mono** gives each character one cell. At 16 px, each cell is 12 px wide.
 - **Shade** adds a gray fill inside the letters. It is optional in both widths.
 
-Extract the ZIP file. Open the required OTF file and select **Install**.
+Each ZIP file contains all four styles. The release also includes each font as a separate file.
+For desktop use, install either OTF or TTF. For web pages, use WOFF2 with `@font-face`.
 For a sharp Mono grid, set the size to a multiple of 8 px.
 
 ## Check the characters
@@ -33,7 +35,7 @@ Open each file in a browser. The files include the fonts and work offline.
 
 | File | Contents |
 | --- | --- |
-| [EpopsType.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType.html) | A text field, style controls and a preview of the board |
+| [EpopsType.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType.html) | A multiline editor, a glyph viewer and all three font packages |
 | [EpopsType-Glyphs.html](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-Glyphs.html) | 373 visible characters, 6 ligatures, 206 kerning pairs and 2 alternate forms |
 
 The font includes all 128 ASCII codes, the currency signs ֏ ₽ $ € and the hearts ♥ ♡.
@@ -49,7 +51,7 @@ The ASCII control codes have zero width. Use U+2400–U+241F and U+2421 to show 
 
 Install [uv](https://docs.astral.sh/uv/). In the project directory, run `uv run build.py`.
 
-The build puts four OTF files in `fonts/`. It puts the ZIP file and the two HTML files in `dist/`.
+The build puts 12 font files in `fonts/`. It puts three ZIP files and two HTML files in `dist/`.
 To update the two SVG images in this file, run `uv run tools/preview.py`.
 
 | Directory | Contents |
@@ -65,7 +67,7 @@ Read the grid from top to bottom. A slash separates rows. A number sign fills a 
 ## Publish a release
 
 Each push to `main` starts the [Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml).
-For a manual build, select **Run workflow**. Each run publishes the ZIP file, both previews and `SHA256SUMS`.
+For a manual build, select **Run workflow**. Each run publishes 12 fonts, three ZIP files, both previews and `SHA256SUMS`.
 The tag `build-N.M` identifies run `N` and attempt `M`.
 
 <details>

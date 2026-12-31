@@ -31,8 +31,13 @@ def labels(data):
 
 
 def packed_fonts(board, folder, source):
+    # KiCad должен выбирать OTF даже при совпадении имён семейств с TTF.
+    otfs = folder / "otf"
+    otfs.mkdir()
+    for font in FONTS.glob("*.otf"):
+        copyfile(font, otfs / font.name)
     config = folder / "fonts.conf"
-    config.write_text(f"<fontconfig><dir>{escape(str(FONTS))}</dir>"
+    config.write_text(f"<fontconfig><dir>{escape(str(otfs))}</dir>"
                       f"<cachedir>{escape(str(folder / 'cache'))}</cachedir></fontconfig>")
     env = dict(environ, FONTCONFIG_FILE=str(config))
     files = []

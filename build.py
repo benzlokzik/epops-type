@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["fonttools==4.69.1"]
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
 # ///
-"""Собрать четыре OTF командой uv run build.py. Сетка и метрики — opencode.ai/font."""
+"""Собрать OTF, TTF и WOFF2 командой uv run build.py. Сетка и метрики — opencode.ai/font."""
 from base64 import b64encode
 from json import dumps
 from pathlib import Path
@@ -13,6 +13,8 @@ from unicodedata import normalize
 from fontTools.agl import UV2AGL
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 
@@ -120,8 +122,10 @@ def shading(width, ink):
     return shade
 
 
-def charstring(advance, cells, dots, unit, bearing):
-    pen = T2CharStringPen(advance, None)
+def outline(advance, cells, dots, unit, bearing, truetype):
+    target = TTGlyphPen(None) if truetype else T2CharStringPen(advance, None)
+    # В TrueType внешний контур идёт по часовой стрелке, в CFF — против.
+    pen = ReverseContourPen(target) if truetype else target
     for first, *rest in contours(cells, unit, bearing):
         pen.moveTo(first)
         for point in rest:
@@ -136,10 +140,10 @@ def charstring(advance, cells, dots, unit, bearing):
         pen.lineTo((x + side, y + side))
         pen.lineTo((x, y + side))
         pen.closePath()
-    return pen.getCharString()
+    return target.glyph() if truetype else target.getCharString()
 
 
-def build(mono, shaded):
+def build(mono, shaded, *, truetype):
     letters = alphabet(mono)
     family = "EpopsType" + (" Mono" if mono else "") + (" Shade" if shaded else "")
     stem = family.replace(" ", "")
@@ -156,7 +160,7 @@ def build(mono, shaded):
             bearing = unit // 4
         advance = MONO_WIDTH * unit if mono else width * unit + 2 * bearing
         assert name not in chars and all(0 <= x < advance // unit for x, _ in ink)
-        chars[name] = charstring(advance, ink, shade, unit, bearing)
+        chars[name] = outline(advance, ink, shade, unit, bearing, truetype)
         metrics[name] = advance, min((x * unit + bearing for x, _ in ink), default=0)
         if shade:
             # Одноцветная печать использует точки, цветное отображение — два слоя.
@@ -176,7 +180,7 @@ def build(mono, shaded):
     draw(".notdef", (4, {(x, y) for x in range(4) for y in range(6)
                          if x in (0, 3) or y in (0, 5) or (x, y) == (1, 2)}), False)
     # C0 и DEL не рисовать. Для показа использовать знаки U+2400…U+2421.
-    chars["control"] = charstring(0, set(), (), unit, 0)
+    chars["control"] = outline(0, set(), (), unit, 0, truetype)
     metrics["control"] = 0, 0
     cmap.update(dict.fromkeys(CONTROLS, "control"))
     for char in sorted(letters):
@@ -239,11 +243,14 @@ def build(mono, shaded):
         features.append("feature kern { " + " ".join(kern) + " } kern;")
     features.append("feature liga { " + " ".join(liga) + " } liga;")
 
-    fb = FontBuilder(8 * unit if mono else 1000, isTTF=False)
+    fb = FontBuilder(8 * unit if mono else 1000, isTTF=truetype)
     fb.setupGlyphOrder(list(chars))
     fb.setupCharacterMap(cmap)
-    fb.setupCFF(postscript, dict(FamilyName=family, FullName=family, Weight="Regular",
-                                 isFixedPitch=mono, version=VERSION), chars, {})
+    if truetype:
+        fb.setupGlyf(chars)
+    else:
+        fb.setupCFF(postscript, dict(FamilyName=family, FullName=family, Weight="Regular",
+                                     isFixedPitch=mono, version=VERSION), chars, {})
     fb.setupHorizontalMetrics(metrics)
     gap = 0 if mono else 60
     ascent, descent = 8 * unit, 2 * unit
@@ -265,8 +272,11 @@ def build(mono, shaded):
     fb.font.recalcTimestamp = False
     fb.font["head"].fontRevision = float(VERSION)
     fb.font["head"].created = fb.font["head"].modified = 3881520000
-    file = OUT / (stem + ".otf")
+    file = OUT / (stem + (".ttf" if truetype else ".otf"))
     fb.save(file)
+    if truetype:
+        fb.font.flavor = "woff2"
+        fb.save(file.with_suffix(".woff2"))
     return file
 
 
@@ -313,35 +323,49 @@ def layout_data(font_path):
                             row = sub.Class1Record[sub.ClassDef1.classDefs.get(left, 0)]
                             for right, col in sub.ClassDef2.classDefs.items():
                                 add(left, right, row.Class2Record[col].Value1.XAdvance)
-        return dict(liga=sorted(ligatures.values(), key=lambda s: (ord(s[0]), len(s), s)),
+        visible = "".join(chr(cp) for cp in sorted(font.getBestCmap()) if cp > 32 and cp not in (127, 160))
+        return dict(glyphs=visible, liga=sorted(ligatures.values(), key=lambda s: (ord(s[0]), len(s), s)),
                     variants=variants, kern=pairs, upm=font["head"].unitsPerEm)
 
 
 def specimen(template, filename, assets):
-    page = (ROOT / "specimen" / template).read_text(encoding="utf-8")
+    source = ROOT / "specimen"
+    page = (source / template).read_text(encoding="utf-8")
+    if template == "index.html":
+        css = (source / "editor.css").read_text(encoding="utf-8")
+        page = page.replace('<link rel="stylesheet" href="editor.css">', f"<style>{css}</style>")
+    for script in ("layout.js", "editor.js"):
+        tag = f'<script src="{script}"></script>'
+        if tag in page:
+            code = (source / script).read_text(encoding="utf-8")
+            page = page.replace(tag, f"<script>{code}</script>")
+    types = {".otf": "font/otf", ".woff2": "font/woff2", ".zip": "application/zip"}
     for asset in assets:
         path = asset.relative_to(ROOT).as_posix()
-        mime = "font/otf" if asset.suffix == ".otf" else "image/jpeg"
+        mime = types[asset.suffix]
         url = f"data:{mime};base64," + b64encode(asset.read_bytes()).decode("ascii")
         page = page.replace("../" + path, url)
-    if template == "glyphs.html":
-        data = dumps(layout_data(OUT / "EpopsType.otf"), ensure_ascii=False)
-        script = f"const layout = {data};\n"
-        (ROOT / "specimen/layout.js").write_text(script, encoding="utf-8")
-        page = page.replace('<script src="layout.js"></script>', f"<script>{script}</script>")
     (DIST / filename).write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     DIST.mkdir(exist_ok=True)
-    files = [build(mono, shade) for mono in (False, True) for shade in (False, True)]
-    with ZipFile(DIST / "EpopsType-OTF.zip", "w") as archive:
-        for path in files:
-            archive.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)
+    styles = [(mono, shade) for mono in (False, True) for shade in (False, True)]
+    otfs = [build(mono, shade, truetype=False) for mono, shade in styles]
+    ttfs = [build(mono, shade, truetype=True) for mono, shade in styles]
+    webfonts = [path.with_suffix(".woff2") for path in ttfs]
+    packages = []
+    for extension, files in (("OTF", otfs), ("TTF", ttfs), ("WOFF2", webfonts)):
+        package = DIST / f"EpopsType-{extension}.zip"
+        packages.append(package)
+        with ZipFile(package, "w") as archive:
+            for path in files:
+                archive.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)
     # Build the reference fonts for the side-by-side comparison.
     run_path(str(BASELINE / "build.py"), run_name="__main__")
-    assets = files + [BASELINE / "Camoding.otf", BASELINE / "CamodingShade.otf",
-                      ROOT / "specimen/plain.jpg", ROOT / "specimen/shade.jpg"]
+    data = dumps(layout_data(OUT / "EpopsType.otf"), ensure_ascii=False)
+    (ROOT / "specimen/layout.js").write_text(f"const layout = {data};\n", encoding="utf-8")
+    assets = otfs + webfonts + packages + [BASELINE / "Camoding.otf", BASELINE / "CamodingShade.otf"]
     specimen("index.html", "EpopsType.html", assets)
-    specimen("glyphs.html", "EpopsType-Glyphs.html", files)
+    specimen("glyphs.html", "EpopsType-Glyphs.html", otfs)

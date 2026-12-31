@@ -22,14 +22,18 @@ jobs:
           enable-cache: false
       - name: Build fonts and offline previews
         run: uv run build.py
-      - name: Check the package
+      - name: Check the three packages
         working-directory: dist
+        shell: bash
         run: |
-          unzip -t EpopsType-OTF.zip
-          for font in ../fonts/*.otf; do
-            unzip -p EpopsType-OTF.zip "${font##*/}" | cmp - "$font"
+          for ext in otf ttf woff2; do
+            archive="EpopsType-${ext^^}.zip"
+            unzip -q "$archive"
+            for name in EpopsType{,Shade,Mono,MonoShade}; do
+              cmp "$name.$ext" "../fonts/$name.$ext"
+            done
           done
-          sha256sum EpopsType-OTF.zip EpopsType*.html > SHA256SUMS
+          sha256sum EpopsType*.{otf,ttf,woff2,zip,html} > SHA256SUMS
       - name: Publish release
         working-directory: dist
         env:
@@ -38,5 +42,5 @@ jobs:
           build="${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           gh release create "build-$build" --target "$GITHUB_SHA" \
             --title "EpopsType · build $build" \
-            --notes "Extract EpopsType-OTF.zip to install the four fonts. Open either HTML file in a browser to preview the fonts offline." \
-            EpopsType-OTF.zip EpopsType.html EpopsType-Glyphs.html SHA256SUMS
+            --notes "Each ZIP contains all four styles. Choose OTF or TTF for desktop use and WOFF2 for the web. Both HTML previews work offline." \
+            EpopsType*.{otf,ttf,woff2,zip,html} SHA256SUMS
