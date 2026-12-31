@@ -9,20 +9,41 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Check for font changes
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          font_inputs() {
+            git ls-tree "$1" -- src archive
+            # layout_data starts the preview code, after the font generator.
+            git show "$1:build.py" | sed '/^def layout_data(/,$d'
+          }
+          release=true
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            before=$(font_inputs "$BEFORE")
+            after=$(font_inputs "$GITHUB_SHA")
+            if [[ "$before" == "$after" ]]; then release=false; fi
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.5"
           enable-cache: false
       - name: Build fonts and offline previews
+        if: steps.changes.outputs.release == 'true'
         run: uv run build.py
       - name: Check the three packages
+        if: steps.changes.outputs.release == 'true'
         working-directory: dist
         shell: bash
         run: |
@@ -35,6 +56,7 @@ jobs:
           done
           sha256sum EpopsType*.{otf,ttf,woff2,zip,html} > SHA256SUMS
       - name: Publish release
+        if: steps.changes.outputs.release == 'true'
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,12 +66,20 @@ jobs:
             --title "EpopsType · build $build" \
             --notes "Each ZIP contains all four styles. Choose OTF or TTF for desktop use and WOFF2 for the web. Both HTML previews work offline." \
             EpopsType*.{otf,ttf,woff2,zip,html} SHA256SUMS
+      - name: Render previews with the last released fonts
+        if: steps.changes.outputs.release == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -p '*.otf' -p '*.woff2' -p EpopsType.html -D fonts
+          uv run --with fonttools==4.69.1 python -m tools.pages
       - name: Prepare the Pages site
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site/glyphs
           cp dist/EpopsType.html _site/index.html
           cp dist/EpopsType-Glyphs.html _site/glyphs/index.html
+          cp docs/preview.png docs/glyphs.png _site/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
@@ -57,7 +87,7 @@ jobs:
 
   pages:
     if: github.ref == 'refs/heads/main'
-    needs: release
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
