@@ -1,6 +1,7 @@
 # EpopsType
 
 [![Latest release](https://img.shields.io/github/v/release/benzlokzik/epops-type?label=release&color=24624d)](https://github.com/benzlokzik/epops-type/releases/latest)
+[![Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml)
 [![OpenType CFF](https://img.shields.io/badge/OpenType-CFF-24624d)](https://github.com/benzlokzik/epops-type/releases/latest/download/EpopsType-OTF.zip)
 [![Character set](https://img.shields.io/badge/scripts-3-ffcf5c)](docs/EpopsType-Light.png)
 
@@ -60,6 +61,12 @@ To update the two SVG images in this file, run `uv run tools/preview.py`.
 
 Each row in [glyphs.txt](src/glyphs.txt) gives the character, its descent in cells and its grid.
 Read the grid from top to bottom. A slash separates rows. A number sign fills a cell. A period leaves it empty.
+
+## Publish a release
+
+Each push to `main` starts the [Release workflow](https://github.com/benzlokzik/epops-type/actions/workflows/release.yml).
+For a manual build, select **Run workflow**. Each run publishes the ZIP file, both previews and `SHA256SUMS`.
+The tag `build-N.M` identifies run `N` and attempt `M`.
 
 <details>
 <summary>LC70 Rev C board</summary>

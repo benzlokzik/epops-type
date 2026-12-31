@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.5"
+          enable-cache: false
+      - name: Build fonts and offline previews
+        run: uv run build.py
+      - name: Check the package
+        working-directory: dist
+        run: |
+          unzip -t EpopsType-OTF.zip
+          for font in ../fonts/*.otf; do
+            unzip -p EpopsType-OTF.zip "${font##*/}" | cmp - "$font"
+          done
+          sha256sum EpopsType-OTF.zip EpopsType*.html > SHA256SUMS
+      - name: Publish release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build="${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          gh release create "build-$build" --target "$GITHUB_SHA" \
+            --title "EpopsType · build $build" \
+            --notes "Extract EpopsType-OTF.zip to install the four fonts. Open either HTML file in a browser to preview the fonts offline." \
+            EpopsType-OTF.zip EpopsType.html EpopsType-Glyphs.html SHA256SUMS
